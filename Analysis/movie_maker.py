@@ -73,8 +73,8 @@ def plot_axon(T,dt,savefreq,mito_on,path,fig,ax):
         ax.set_zlabel(r'$Z [\mu m]$')
 
         #Checks to see if the pictures have already been made - also let's you partially make movies as it can take a while
-        if os.path.exists('../../../../../u1/pnoerr/Pictures/'+dirparams+'_'+str(runnum)+f'/{i}.png') == True:
-        #if os.path.exists('../../../../../u1/pnoerr/Pictures/'+dirparams+'_'+str(runnum)+f'/{i}.svg') == True:
+        if os.path.exists('../Pictures/'+dirparams+'_'+str(runnum)+f'/{i}.png') == True:
+        #if os.path.exists('../Pictures/'+dirparams+'_'+str(runnum)+f'/{i}.svg') == True:
             continue
             
         #Import data
@@ -117,7 +117,7 @@ kb_mito = 1E-21
 frame = 8000
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig2/'+dirparams
+path = '../Trajectories/Fig2/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 
 #For Movie 2:
@@ -127,7 +127,7 @@ kb_mito = 1E-21
 frame = 8000
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_3/'+dirparams
+path = '../Trajectories/Fig2/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
@@ -138,7 +138,7 @@ kb_mito = 1E-19
 frame = 8000
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_3/'+dirparams
+path = '../Trajectories/Fig3/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
@@ -153,7 +153,7 @@ polylen = 1
 feed_dt = feed_dt0*polylen
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_4/'+dirparams
+path = '../Trajectories/Fig4/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
@@ -170,7 +170,7 @@ kfis = 100
 feed_dt = feed_dt0*polylen
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_5/'+dirparams
+path = '../Trajectories/Fig5/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
@@ -188,7 +188,7 @@ fus_cut = 1.1
 feed_dt = feed_dt0*polylen
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_5/'+dirparams
+path = '../Trajectories/Fig5/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
     
@@ -203,7 +203,7 @@ mem_def = 1
 feed_dt = feed_dt0*polylen
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_7new/'+dirparams
+path = '../Trajectories/Fig6/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 #For Movie 8:
@@ -217,7 +217,7 @@ mem_def = 1
 feed_dt = feed_dt0*polylen
 Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
 dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
-path = '../../../../../u1/pnoerr/Trajectories/Fig_7new/'+dirparams
+path = '../Trajectories/Fig6/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
     
