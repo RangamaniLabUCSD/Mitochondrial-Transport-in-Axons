@@ -1,4 +1,4 @@
-This is the main code base supporting the claims and conclusions of our work entitled "Mitochondrial mechanics determines axonal jamming and swelling1".
+This is the main code base supporting the claims and conclusions of our work entitled "Mitochondrial mechanics determines axonal jamming and swelling".
 
 Main.py and forces.py are the primary Python files that run the simulations. All mitochondrial and membrane forces are defined in forces.py. 
 Main.py imports them and implements them in a main time loop.
