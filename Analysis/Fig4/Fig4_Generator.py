@@ -137,6 +137,9 @@ nemorp9 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Nematic Ord
 sf_mastp3 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Shape Factor for lowest density
 sf_mastp6 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Shape Factor for middle density
 sf_mastp9 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Shape Factor for highest density
+corrp3 = np.zeros((len(polyparam),runnum)) #SF/NO correlation for lowest density
+corrp6 = np.zeros((len(polyparam),runnum)) #SF/NO correlation for middle density
+corrp9 = np.zeros((len(polyparam),runnum)) #SF/NO correlation for highest density
 avg_vel_mastp3 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity for lowest density
 avg_vel_mastp6 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity for middle density
 avg_vel_mastp9 = np.zeros((len(polyparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity for highest density
@@ -203,6 +206,13 @@ for i in range(len(polyparam)): #Loop over mitochondrial lengths
                 reltime_mastp3[i][m] = int(l/savefreq - 1)*.05
                 countrel = 1
         
+        if polyparam[i] != 1:
+            print(reltime_mastp3[i][m])
+            print('sftemp: ',sf_temp[0:int(reltime_mastp3[i][m])])
+            print('nemortemp: ',nemor_temp[0:int(reltime_mastp3[i][m])])
+            #corrp3[i][m] = np.corrcoef(sf_temp[0:int(maxNindp3[i])],nemor_temp[0:int(maxNindp3[i])])[0,1]
+            corrp3[i][m] = np.corrcoef(sf_temp[0:int(reltime_mastp3[i][m]/.05)],nemor_temp[0:int(reltime_mastp3[i][m]/.05)])[0,1]
+            print(corrp3[i])
         sf_mastp3[i][m][:] = sf_temp
         nemorp3[i][m][:] = nemor_temp
         avg_vel_mastp3[i][m][:] = avg_vel_temp
@@ -255,6 +265,8 @@ for i in range(len(polyparam)): #Loop over mitochondrial lengths
                 reltime_mastp6[i][m] = int(l/savefreq - 1)*.05
                 countrel = 1
         
+        if polyparam[i] != 1:
+            corrp6[i][m] = np.corrcoef(sf_temp[0:int(reltime_mastp6[i][m]/.05)],nemor_temp[0:int(reltime_mastp6[i][m]/.05)])[0,1]
         sf_mastp6[i][m][:] = sf_temp
         nemorp6[i][m][:] = nemor_temp
         avg_vel_mastp6[i][m][:] = avg_vel_temp
@@ -306,13 +318,15 @@ for i in range(len(polyparam)): #Loop over mitochondrial lengths
                 reltime_mastp9[i][m] = int(l/savefreq - 1)*.05
                 countrel = 1
         
+        if polyparam[i] != 1:
+            corrp9[i][m] = np.corrcoef(sf_temp[0:int(reltime_mastp9[i][m]/.05)],nemor_temp[0:int(reltime_mastp9[i][m]/.05)])[0,1]
         sf_mastp9[i][m][:] = sf_temp
         nemorp9[i][m][:] = nemor_temp
         avg_vel_mastp9[i][m][:] = avg_vel_temp
         avg_vel_mastp9x[i][m][:] = avg_vel_tempx
         avg_vel_mastp9r[i][m][:] = avg_vel_tempr
 
-#Compute statistics for velocity, nematic order, shape factor, and relief time data
+#Compute statistics for velocity, nematic order, shape factor, correlation, and relief time data
 for i in range(0,len(maxvindp3)):
     if maxvindp3[i] == 0:
         maxvindp3[i] = int(endcalc/savefreq) 
@@ -374,6 +388,12 @@ sf_meanp6 = np.zeros((len(polyparam),int(endcalc/savefreq)-1))
 sf_stdevp6 = np.zeros((len(polyparam),int(endcalc/savefreq)-1))
 sf_meanp9 = np.zeros((len(polyparam),int(endcalc/savefreq)-1))
 sf_stdevp9 = np.zeros((len(polyparam),int(endcalc/savefreq)-1))
+corr_meanp3 = np.zeros(len(polyparam))
+corr_stdevp3 = np.zeros(len(polyparam))
+corr_meanp6 = np.zeros(len(polyparam))
+corr_stdevp6 = np.zeros(len(polyparam))
+corr_meanp9 = np.zeros(len(polyparam))
+corr_stdevp9 = np.zeros(len(polyparam))
 for j in range(0,len(polyparam)):
     avg_vel_mast_meanp3[j,:] = np.mean(avg_vel_mastp3[j,:,:],axis=0)
     avg_vel_mast_stdevp3[j,:] = np.std(avg_vel_mastp3[j,:,:],axis=0)
@@ -399,6 +419,12 @@ for j in range(0,len(polyparam)):
     sf_stdevp6[j,:] = np.std(sf_mastp6[j,:,:],axis=0)
     sf_meanp9[j,:] = np.mean(sf_mastp9[j,:,:],axis=0)
     sf_stdevp9[j,:] = np.std(sf_mastp9[j,:,:],axis=0)
+    corr_meanp3[j] = np.mean(corrp3[j,:],axis = 0)
+    corr_stdevp3[j] = np.std(corrp3[j,:],axis = 0)
+    corr_meanp6[j] = np.mean(corrp6[j,:],axis = 0)
+    corr_stdevp6[j] = np.std(corrp6[j,:],axis = 0)
+    corr_meanp9[j] = np.mean(corrp9[j,:],axis = 0)
+    corr_stdevp9[j] = np.std(corrp9[j,:],axis = 0)
 
 #Plots the mean speed of the lowest density for all N_{chain}
 plt.figure(figsize=(8, 6))
@@ -556,6 +582,26 @@ plt.xlabel(r'$N_{chain}$',fontsize = fs)
 plt.legend(fontsize=fs)
 plt.xticks(polyparam,['5','4','3','2','1'],fontsize=fs)
 plt.savefig('Relief_times_N_chain.svg',dpi=400,bbox_inches='tight')
+plt.clf()
+
+#Plots the shape factor/nematic order correlation
+plt.figure(figsize=(8, 6))
+cmap = mpl.colormaps['PuBuGn']
+disc = 100
+colors = cmap(np.linspace(0, 1, disc))
+colors_use = [colors[33],colors[66],colors[99]]
+fs = 20
+plt.bar(np.asarray(polyparam) - .25, [corr_meanp3[4],corr_meanp3[3],corr_meanp3[2],corr_meanp3[1],corr_meanp3[0]], yerr=[corr_stdevp3[4],corr_stdevp3[3],corr_stdevp3[2],corr_stdevp3[1],corr_stdevp3[0]], width=0.25, capsize=8,color=colors_use[0],label=r'$%.1f\phi_{max}$'%0.3)
+plt.bar(np.asarray(polyparam), [corr_meanp6[4],corr_meanp6[3],corr_meanp6[2],corr_meanp6[1],corr_meanp6[0]], yerr=[corr_stdevp6[4],corr_stdevp6[3],corr_stdevp6[2],corr_stdevp6[1],corr_stdevp6[0]], width=0.25, capsize=8,color=colors_use[1],label=r'$%.1f\phi_{max}$'%0.6)
+plt.bar(np.asarray(polyparam) + .25, [corr_meanp9[4],corr_meanp9[3],corr_meanp9[2],corr_meanp9[1],corr_meanp9[0]], yerr=[corr_stdevp9[4],corr_stdevp9[3],corr_stdevp9[2],corr_stdevp9[1],corr_stdevp9[0]], width=0.25, capsize=8,color=colors_use[2],label=r'$%.1f\phi_{max}$'%0.9)
+plt.xlim(0,6)
+plt.ylim(0,1)
+plt.ylabel(r'Correlation ($\rho_{SF,S_{x}}$)',fontsize = fs)
+plt.yticks(fontsize = fs)
+plt.xlabel(r'$N_{chain}$',fontsize = fs)
+plt.legend(fontsize=fs)
+plt.xticks(polyparam,['5','4','3','2','1'],fontsize=fs)
+plt.savefig('SFSX_Correlation_N_chain.svg',dpi=400,bbox_inches='tight')
 plt.clf()
 
 #Calculates time of minimum nematic order. We only consider the first eighty percent of the trajectory to minimize the effect of mitochondria leaving the axon
@@ -759,4 +805,265 @@ plt.xticks(fontsize=fs)
 plt.legend(fontsize=fs)
 plt.title('$0.3\phi_{max}$',fontsize=fs)
 plt.savefig('Shape_Factor_.3_N_chain.svg',dpi=400,bbox_inches='tight')
+plt.clf()
+
+############################################################################################# Physiological #################################################################################################
+
+#Ensemble speed calculator
+@nb.jit(parallel=True)
+def calc_vel_a(mito_a_1,mito_a_2,dt):
+    vel = np.zeros(len(mito_a_1))
+    velx = np.zeros(len(mito_a_1))
+    velr = np.zeros(len(mito_a_1))
+    avg_vel = 0
+    avg_velx = 0
+    avg_velr = 0
+    
+    #Anterograde population
+    for k in range (0,len(mito_a_2)):
+        for j in range(0,len(mito_a_1)):
+            if mito_a_2[k][3] == mito_a_1[j][3] and mag(mito_a_2[k,0:3] - mito_a_1[j,0:3]) < 2.*R:
+                avg_vel += mag(mito_a_2[k,0:3] - mito_a_1[j,0:3])
+                avg_velx += abs(mito_a_2[k][0] - mito_a_1[j][0])
+                avg_velr += np.sqrt((mito_a_2[k][1] - mito_a_1[j][1])**2.+(mito_a_2[k][2] - mito_a_1[j][2])**2.)
+    if len(mito_a_1) != 0:
+        return .5*avg_vel/((len(mito_a_1))*savefreq*dt), .5*avg_velx/((len(mito_a_1))*savefreq*dt), .5*avg_velr/((len(mito_a_1))*savefreq*dt) #10 converts to micron/sec ; dividing by num mito makes it a particle avg
+    else:
+        return 0, 0, 0
+        
+@nb.jit(parallel=True)
+def calc_vel_r(mito_r_1,mito_r_2,dt):
+    vel = np.zeros(len(mito_r_1))
+    velx = np.zeros(len(mito_r_1))
+    velr = np.zeros(len(mito_r_1))
+    avg_vel = 0
+    avg_velx = 0
+    avg_velr = 0
+    
+    #Retrograde population
+    for k in range (0,len(mito_r_2)):
+        for j in range(0,len(mito_r_1)):
+            if mito_r_2[k][3] == mito_r_1[j][3] and mag(mito_r_2[k,0:3] - mito_r_1[j,0:3]) < 2.*R:
+                avg_vel += mag(mito_r_2[k,0:3] - mito_r_1[j,0:3])
+                avg_velx += abs(mito_r_2[k][0] - mito_r_1[j][0])
+                avg_velr += np.sqrt((mito_r_2[k][1] - mito_r_1[j][1])**2.+(mito_r_2[k][2] - mito_r_1[j][2])**2.)
+    if len(mito_r_1) != 0:
+        return .5*avg_vel/((len(mito_r_1))*savefreq*dt), .5*avg_velx/((len(mito_r_1))*savefreq*dt), .5*avg_velr/((len(mito_r_1))*savefreq*dt) #10 converts to micron/sec ; dividing by num mito makes it a particle avg
+    else:
+        return 0, 0, 0
+
+denparam = [.3,.6,.9] #x\phi_{max}
+endcalc = 8000
+kb_mito = 1E-19
+polylen = 5
+avg_vel_mast_a = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity
+avg_vel_mastx_a = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Speed along the long axis of the axon
+avg_vel_mastr_a = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Radial speed component
+avg_vel_mast_r = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity
+avg_vel_mastx_r = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Speed along the long axis of the axon
+avg_vel_mastr_r = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Radial speed component
+reltime_mast = np.zeros((len(denparam),runnum)) #Relieve time array
+maxvind = np.zeros(len(denparam)) #Max viable index - meant to constrain analyses to time of simulation when mito have exited
+x = np.linspace(dt,endcalc*dt,len(avg_vel_mast_a[0,0,:])) #Time array
+for i in range(len(denparam)): #Loop over densities
+    print(i)
+    countvel0 = 0
+    for m in range(0,runnum): #Loop over simulation runs
+        print(m)
+        avg_vel_temp_a = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempx_a = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempr_a = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_temp_r = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempx_r = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempr_r = np.zeros(int(endcalc/savefreq)-1)
+        countrel = 0
+        if mitopoly == 1:
+            feed_dt = feed_dt0*polylen
+        Nmito = int(denparam[i]*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
+
+        dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,denparam[i],Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
+        #print(dirparams)
+
+        for l in range(savefreq,endcalc,savefreq): #Loop over time points
+            #print(l)
+            
+            data1 = np.load('../../../Revision_Simulations/physiological/'+dirparams+f'/run_{m}/time_'+str(l-savefreq)+'.npz')
+            data2 = np.load('../../../Revision_Simulations/physiological/'+dirparams+f'/run_{m}/time_'+str(l)+'.npz')
+            
+            mito_a_1 = data1['mito_a']
+            mito_r_1 = data1['mito_r']
+            mito_a_2 = data2['mito_a']
+            mito_r_2 = data2['mito_r']
+            
+            avg_vel_temp_a[int(l/savefreq - 1)],avg_vel_tempx_a[int(l/savefreq - 1)],avg_vel_tempr_a[int(l/savefreq - 1)] = calc_vel_a(mito_a_1,mito_a_2,dt)
+            avg_vel_temp_r[int(l/savefreq - 1)],avg_vel_tempx_r[int(l/savefreq - 1)],avg_vel_tempr_r[int(l/savefreq - 1)] = calc_vel_r(mito_r_1,mito_r_2,dt)
+            if (avg_vel_tempx_a[int(l/savefreq - 1)] == 0 or avg_vel_tempx_r[int(l/savefreq - 1)] == 0) and (maxvind[i] == 0 or int(l/savefreq - 1) < maxvind[i]) and (l/savefreq - 1) > 80:
+                maxvind[i] = int(l/savefreq - 1)
+            
+            if (l/savefreq - 1) > 80 and (avg_vel_tempx_r[int(l/savefreq - 1)] >= .475 or avg_vel_tempx_a[int(l/savefreq - 1)] >= .7125) and countrel == 0:
+                reltime_mast[i][m] = int(l/savefreq - 1)*.05
+                countrel = 1
+
+        avg_vel_mast_a[i][m][:] = avg_vel_temp_a
+        avg_vel_mastx_a[i][m][:] = avg_vel_tempx_a
+        avg_vel_mastr_a[i][m][:] = avg_vel_tempr_a
+        avg_vel_mast_r[i][m][:] = avg_vel_temp_r
+        avg_vel_mastx_r[i][m][:] = avg_vel_tempx_r
+        avg_vel_mastr_r[i][m][:] = avg_vel_tempr_r
+        #print(avg_vel_temp)
+
+#Compute statistics for velocity and relief time data
+for i in range(0,len(maxvind)):
+    if maxvind[i] == 0:
+        maxvind[i] = int(endcalc/savefreq)
+avg_vel_mast_mean_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdev_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanx_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevx_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanr_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevr_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_mean_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdev_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanx_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevx_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanr_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevr_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+for j in range(0,len(denparam)):
+    avg_vel_mast_mean_a[j,:] = np.mean(avg_vel_mast_a[j,:,:],axis=0)
+    avg_vel_mast_stdev_a[j,:] = np.std(avg_vel_mast_a[j,:,:],axis=0)
+    avg_vel_mast_meanx_a[j,:] = np.mean(avg_vel_mastx_a[j,:,:],axis=0)
+    avg_vel_mast_stdevx_a[j,:] = np.std(avg_vel_mastx_a[j,:,:],axis=0)
+    avg_vel_mast_meanr_a[j,:] = np.mean(avg_vel_mastr_a[j,:,:],axis=0)
+    avg_vel_mast_stdevr_a[j,:] = np.std(avg_vel_mastr_a[j,:,:],axis=0)
+    avg_vel_mast_mean_r[j,:] = np.mean(avg_vel_mast_r[j,:,:],axis=0)
+    avg_vel_mast_stdev_r[j,:] = np.std(avg_vel_mast_r[j,:,:],axis=0)
+    avg_vel_mast_meanx_r[j,:] = np.mean(avg_vel_mastx_r[j,:,:],axis=0)
+    avg_vel_mast_stdevx_r[j,:] = np.std(avg_vel_mastx_r[j,:,:],axis=0)
+    avg_vel_mast_meanr_r[j,:] = np.mean(avg_vel_mastr_r[j,:,:],axis=0)
+    avg_vel_mast_stdevr_r[j,:] = np.std(avg_vel_mastr_r[j,:,:],axis=0)
+reltime_avg = np.zeros(len(denparam))
+reltime_std = np.zeros(len(denparam))
+for i in range(0,len(denparam)):
+    reltime_avg[i] = np.mean(reltime_mast[i][:])
+    reltime_std[i] = np.std(reltime_mast[i][:])
+    
+reltime_avg_poly = reltime_avg
+reltime_std_poly = reltime_std
+
+denparam = [.3,.6,.9] #x\phi_{max}
+endcalc = 8000
+polylen = 1
+avg_vel_mast_a = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity
+avg_vel_mastx_a = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Speed along the long axis of the axon
+avg_vel_mastr_a = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Radial speed component
+avg_vel_mast_r = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Absolute velocity
+avg_vel_mastx_r = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Speed along the long axis of the axon
+avg_vel_mastr_r = np.zeros((len(denparam),runnum,int(endcalc/savefreq)-1)) #Radial speed component
+reltime_mast = np.zeros((len(denparam),runnum)) #Relieve time array
+maxvind = np.zeros(len(denparam)) #Max viable index - meant to constrain analyses to time of simulation when mito have exited
+x = np.linspace(dt,endcalc*dt,len(avg_vel_mast_a[0,0,:])) #Time array
+for i in range(len(denparam)): #Loop over densities
+    print(i)
+    countvel0 = 0
+    for m in range(0,runnum): #Loop over simulation runs
+        print(m)
+        avg_vel_temp_a = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempx_a = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempr_a = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_temp_r = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempx_r = np.zeros(int(endcalc/savefreq)-1)
+        avg_vel_tempr_r = np.zeros(int(endcalc/savefreq)-1)
+        countrel = 0
+        if mitopoly == 1:
+            feed_dt = feed_dt0*polylen
+        Nmito = int(denparam[i]*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
+
+        dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,denparam[i],Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
+        #print(dirparams)
+
+        for l in range(savefreq,endcalc,savefreq): #Loop over time points
+            #print(l)
+            
+            data1 = np.load('../../../Revision_Simulations/physiological/'+dirparams+f'/run_{m}/time_'+str(l-savefreq)+'.npz')
+            data2 = np.load('../../../Revision_Simulations/physiological/'+dirparams+f'/run_{m}/time_'+str(l)+'.npz')
+            
+            mito_a_1 = data1['mito_a']
+            mito_r_1 = data1['mito_r']
+            mito_a_2 = data2['mito_a']
+            mito_r_2 = data2['mito_r']
+            
+            avg_vel_temp_a[int(l/savefreq - 1)],avg_vel_tempx_a[int(l/savefreq - 1)],avg_vel_tempr_a[int(l/savefreq - 1)] = calc_vel_a(mito_a_1,mito_a_2,dt)
+            avg_vel_temp_r[int(l/savefreq - 1)],avg_vel_tempx_r[int(l/savefreq - 1)],avg_vel_tempr_r[int(l/savefreq - 1)] = calc_vel_r(mito_r_1,mito_r_2,dt)
+            if (avg_vel_tempx_a[int(l/savefreq - 1)] == 0 or avg_vel_tempx_r[int(l/savefreq - 1)] == 0) and (maxvind[i] == 0 or int(l/savefreq - 1) < maxvind[i]) and (l/savefreq - 1) > 80:
+                maxvind[i] = int(l/savefreq - 1)
+            
+            if (l/savefreq - 1) > 80 and (avg_vel_tempx_r[int(l/savefreq - 1)] >= .475 or avg_vel_tempx_a[int(l/savefreq - 1)] >= .7125) and countrel == 0:
+                reltime_mast[i][m] = int(l/savefreq - 1)*.05
+                countrel = 1
+
+        avg_vel_mast_a[i][m][:] = avg_vel_temp_a
+        avg_vel_mastx_a[i][m][:] = avg_vel_tempx_a
+        avg_vel_mastr_a[i][m][:] = avg_vel_tempr_a
+        avg_vel_mast_r[i][m][:] = avg_vel_temp_r
+        avg_vel_mastx_r[i][m][:] = avg_vel_tempx_r
+        avg_vel_mastr_r[i][m][:] = avg_vel_tempr_r
+        #print(avg_vel_temp)
+
+#Compute statistics for velocity and relief time data
+for i in range(0,len(maxvind)):
+    if maxvind[i] == 0:
+        maxvind[i] = int(endcalc/savefreq)
+avg_vel_mast_mean_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdev_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanx_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevx_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanr_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevr_a = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_mean_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdev_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanx_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevx_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_meanr_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+avg_vel_mast_stdevr_r = np.zeros((len(denparam),int(endcalc/savefreq)-1))
+for j in range(0,len(denparam)):
+    avg_vel_mast_mean_a[j,:] = np.mean(avg_vel_mast_a[j,:,:],axis=0)
+    avg_vel_mast_stdev_a[j,:] = np.std(avg_vel_mast_a[j,:,:],axis=0)
+    avg_vel_mast_meanx_a[j,:] = np.mean(avg_vel_mastx_a[j,:,:],axis=0)
+    avg_vel_mast_stdevx_a[j,:] = np.std(avg_vel_mastx_a[j,:,:],axis=0)
+    avg_vel_mast_meanr_a[j,:] = np.mean(avg_vel_mastr_a[j,:,:],axis=0)
+    avg_vel_mast_stdevr_a[j,:] = np.std(avg_vel_mastr_a[j,:,:],axis=0)
+    avg_vel_mast_mean_r[j,:] = np.mean(avg_vel_mast_r[j,:,:],axis=0)
+    avg_vel_mast_stdev_r[j,:] = np.std(avg_vel_mast_r[j,:,:],axis=0)
+    avg_vel_mast_meanx_r[j,:] = np.mean(avg_vel_mastx_r[j,:,:],axis=0)
+    avg_vel_mast_stdevx_r[j,:] = np.std(avg_vel_mastx_r[j,:,:],axis=0)
+    avg_vel_mast_meanr_r[j,:] = np.mean(avg_vel_mastr_r[j,:,:],axis=0)
+    avg_vel_mast_stdevr_r[j,:] = np.std(avg_vel_mastr_r[j,:,:],axis=0)
+reltime_avg = np.zeros(len(denparam))
+reltime_std = np.zeros(len(denparam))
+for i in range(0,len(denparam)):
+    reltime_avg[i] = np.mean(reltime_mast[i][:])
+    reltime_std[i] = np.std(reltime_mast[i][:])
+    
+reltime_avg_sphere = reltime_avg
+reltime_std_sphere = reltime_std
+
+plt.figure(figsize=(8, 6))
+cmap = mpl.colormaps['PuBuGn']
+disc = 100
+colors = cmap(np.linspace(0, 1, disc))
+colors_use = [colors[33],colors[66],colors[99]]
+fs = 20
+plt.bar(np.asarray(polyparam) - .25, [reltime_avgp3[4],reltime_avgp3[3],reltime_avgp3[2],reltime_avgp3[1],reltime_avgp3[0]], yerr=[reltime_stdp3[4],reltime_stdp3[3],reltime_stdp3[2],reltime_stdp3[1],reltime_stdp3[0]], width=0.25, capsize=8,color=colors_use[0],label=r'$%.1f\phi_{max}$'%0.3)
+plt.bar(np.asarray(polyparam), [reltime_avgp6[4],reltime_avgp6[3],reltime_avgp6[2],reltime_avgp6[1],reltime_avgp6[0]], yerr=[reltime_stdp6[4],reltime_stdp6[3],reltime_stdp6[2],reltime_stdp6[1],reltime_stdp6[0]], width=0.25, capsize=8,color=colors_use[1],label=r'$%.1f\phi_{max}$'%0.6)
+plt.bar(np.asarray(polyparam) + .25, [reltime_avgp9[4],reltime_avgp9[3],reltime_avgp9[2],reltime_avgp9[1],reltime_avgp9[0]], yerr=[reltime_stdp9[4],reltime_stdp9[3],reltime_stdp9[2],reltime_stdp9[1],reltime_stdp9[0]], width=0.25, capsize=8,color=colors_use[2],label=r'$%.1f\phi_{max}$'%0.9)
+plt.bar([-.25,0,.25],[reltime_avg_poly[0],reltime_avg_poly[1],reltime_avg_poly[2]],yerr = [reltime_std_poly[0],reltime_std_poly[1],reltime_std_poly[2]],width=0.25, capsize=8,color=colors_use,hatch='//')
+plt.bar([6-.25,6,6+.25],[reltime_avg_sphere[0],reltime_avg_sphere[1],reltime_avg_sphere[2]],yerr = [reltime_std_sphere[0],reltime_std_sphere[1],reltime_std_sphere[2]],width=0.25, capsize=8,color=colors_use,hatch='//')
+plt.xlim(-1,7)
+plt.ylim(0,40)
+plt.ylabel(r'$\tau_{relieve} [s]$',fontsize = fs)
+plt.yticks(fontsize = fs)
+plt.xlabel(r'$N_{chain}$',fontsize = fs)
+plt.legend(fontsize=fs)
+plt.xticks([0,1,2,3,4,5,6],['5','5','4','3','2','1','1'],fontsize=fs)
+plt.savefig('Relief_times_N_chain_new.svg',dpi=400,bbox_inches='tight')
 plt.clf()
