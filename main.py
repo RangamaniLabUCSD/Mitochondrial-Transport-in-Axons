@@ -134,6 +134,7 @@ kfis = float(sys.argv[29]) #Mitochondrial fission rate [s^{-1}]
 fus = int(sys.argv[30]) #Include mitochondrial fusion? (0 no ; 1 yes)
 kfus = float(sys.argv[31]) #Mitochondrial fusion rate [s^{-1}]
 fus_cut = float(sys.argv[32]) #Cutoff distance for mitochondrial fusion
+#alpha = float(sys.argv[33]) #Force generation parameter [N^{-1}]
 
 #Scale time between mitochondrial generation events by number of beads in a chain so that #beads/time is a constant for various chain sizes
 if mitopoly == 1:
@@ -142,6 +143,7 @@ if mitopoly == 1:
 #Trajectory file named according to parameter list
 base_name = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
 new_dir = create_incremented_directory(base_name)
+#base_name = 'kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f_a_%.2e'%(kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut,alpha) #Strictly for force dependent velocity revision
 
 #Generate lattice and neighborlists
 r_init = np.asarray(make_tube(R,dtheta,Lx)) #Generates triangular mesh cylinder
@@ -210,6 +212,7 @@ for i in range (0,int(T/dt)):
     #Mitochondrial particle generation
     if mitopoly == 0:
         if i > 0 and mito_on == 1 and (len(mito_a)+len(mito_r)) < Nmito and i % feed_dt == 0 and genstop == 0:
+        #if i > 0 and mito_on == 1 and (len(mito_a)+len(mito_r)) < Nmito and i % int(feed_dt/2) == 0 and genstop == 0: #For physiological revision condition of double the anterograde flux
             mito_ind += 1
             mito_a = np.vstack((mito_a,np.asarray([np.min(np.transpose(r_init)[0]),(2*random.random() - 1)*(1/np.sqrt(2))*(R-mito_size/2.),(2*random.random() - 1)*(1/np.sqrt(2))*(R-mito_size/2.),mito_ind])))
         if i > 0 and mito_on == 1 and (len(mito_a)+len(mito_r)) < Nmito and i % feed_dt == 0 and genstop == 0:
@@ -219,6 +222,7 @@ for i in range (0,int(T/dt)):
     #Mitochondrial chain generation
     if mitopoly == 1:
         if i > 0 and mito_on == 1 and (len(mito_a)+len(mito_r)) < Nmito and i % feed_dt == 0 and genstop == 0:
+        #if i > 0 and mito_on == 1 and (len(mito_a)+len(mito_r)) < Nmito and i % int(feed_dt/2) == 0 and genstop == 0: #For physiological revision condition of double the anterograde flux
             len_a = len(Neigh_a)
             y_a = (2*random.random() - 1)*(1/np.sqrt(2))*(R-mito_size/2.)
             z_a = (2*random.random() - 1)*(1/np.sqrt(2))*(R-mito_size/2.)
@@ -304,11 +308,17 @@ for i in range (0,int(T/dt)):
         #Update mitochondria positions
         #Particles
         if mitopoly == 0:
+            #mito_a[:,0:3] = mito_a[:,0:3] + (1/(gamma_m*v0))*(fw_mito_a[:,0:3]+f_mito_a[:,0:3])*dt + 1.5*v_a[:,0:3]*dt #For physiological revision condition of 1.5x anterograde speed
+            #mito_a[:,0:3] = mito_a[:,0:3] + (1/(gamma_m*v0))*(fw_mito_a[:,0:3]+f_mito_a[:,0:3])*dt + dt*v_a[:,0:3]*np.exp(-alpha*np.sum(abs(f_mito_a[:,0:3]))) #For force dependent velocity
+            #mito_r[:,0:3] = mito_r[:,0:3] + (1/(gamma_m*v0))*(fw_mito_r[:,0:3]+f_mito_r[:,0:3])*dt + dt*v_r[:,0:3]*np.exp(-alpha*np.sum(abs(f_mito_r[:,0:3]))) #For force dependent velocity
             mito_a[:,0:3] = mito_a[:,0:3] + (1/(gamma_m*v0))*(fw_mito_a[:,0:3]+f_mito_a[:,0:3])*dt + v_a[:,0:3]*dt
             mito_r[:,0:3] = mito_r[:,0:3] + (1/(gamma_m*v0))*(fw_mito_r[:,0:3]+f_mito_r[:,0:3])*dt + v_r[:,0:3]*dt
             mito_a,mito_r = prune_mito(mito_a,mito_r,Lx,l0)
         #Chains
         if mitopoly == 1:
+            #mito_a[:,0:3] = mito_a[:,0:3] + (1/(gamma_m*v0))*(fb_mito_a[:,0:3]+fs_mito_a[:,0:3]+fw_mito_a[:,0:3]+f_mito_a[:,0:3])*dt + 1.5*v_a[:,0:3]*dt #For physiological revision condition of 1.5x anterograde speed
+            #mito_a[:,0:3] = mito_a[:,0:3] + (1/(gamma_m*v0))*(fb_mito_a[:,0:3]+fs_mito_a[:,0:3]+fw_mito_a[:,0:3]+f_mito_a[:,0:3])*dt + dt*v_a[:,0:3]*np.exp(-alpha*np.sum(abs(f_mito_a[:,0:3]))) #For force dependent velocity
+            #mito_r[:,0:3] = mito_r[:,0:3] + (1/(gamma_m*v0))*(fb_mito_r[:,0:3]+fs_mito_r[:,0:3]+fw_mito_r[:,0:3]+f_mito_r[:,0:3])*dt + dt*v_r[:,0:3]*np.exp(-alpha*np.sum(abs(f_mito_r[:,0:3]))) #For force dependent velocity
             mito_a[:,0:3] = mito_a[:,0:3] + (1/(gamma_m*v0))*(fb_mito_a[:,0:3]+fs_mito_a[:,0:3]+fw_mito_a[:,0:3]+f_mito_a[:,0:3])*dt + v_a[:,0:3]*dt
             mito_r[:,0:3] = mito_r[:,0:3] + (1/(gamma_m*v0))*(fb_mito_r[:,0:3]+fs_mito_r[:,0:3]+fw_mito_r[:,0:3]+f_mito_r[:,0:3])*dt + v_r[:,0:3]*dt
             mito_a,mito_r,Neigh_a,Neigh_r = prune_mito_poly(mito_a,mito_r,Lx,l0,Neigh_a,Neigh_r)
