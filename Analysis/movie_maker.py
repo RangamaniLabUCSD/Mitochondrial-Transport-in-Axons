@@ -110,7 +110,27 @@ def plot_axon(T,dt,savefreq,mito_on,path,fig,ax):
         plt.cla()
         #plt.clf()
       
-#For Movies 1:
+#For Movie 1:
+'''
+den = 0.3
+kb_mito = 1E-21
+frame = 8000
+Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
+dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
+path = '../Trajectories/physiological/'+dirparams
+plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
+'''
+#For Movie 2:
+'''
+den = 0.9
+kb_mito = 1E-21
+frame = 8000
+Nmito = int(den*(6*.74*(R**2.)*Lx*l0)/(mito_size**3.)) #Calculates max mito based on desired filling fraction
+dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.2e_kt%.2f_ms%.2f_kw%.2e_kmito%.2f_v0%.2e_ga%.2e_gm%.2e_den%.2f_Nmito%d_sf%d_fdt%d_dt%.2e_T%.2f_mo%d_md%d_mp%d_pl%d_fis%d_kfis%.2f_fus%d_kfus%.2f_fc%.2f'%(R,N,Lx,per,l0_a,kb,kb_mito,ks,ks_mito,ka,km,kt,mito_size,kw,k_mito,v0,gamma_a,gamma_m,den,Nmito,savefreq,feed_dt,dt,T,mito_on,mem_def,mitopoly,polylen,fis,kfis,fus,kfus,fus_cut)
+path = '../Trajectories/physiological/'+dirparams
+plot_axon(T,dt,savefreq,mito_on,path,fig,ax)      
+'''      
+#For Movie 3:
 
 den = 0.3
 kb_mito = 1E-21
@@ -120,7 +140,7 @@ dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.
 path = '../Trajectories/Fig2/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 
-#For Movie 2:
+#For Movie 4:
 '''
 den = 0.9
 kb_mito = 1E-21
@@ -131,7 +151,7 @@ path = '../Trajectories/Fig2/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
-#For Movie 3:
+#For Movie 5:
 '''
 den = 0.9
 kb_mito = 1E-19
@@ -142,7 +162,7 @@ path = '../Trajectories/Fig3/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
-#For Movie 4:
+#For Movie 6:
 
 '''
 den = 0.9
@@ -157,7 +177,7 @@ path = '../Trajectories/Fig4/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
-#For Movie 5:
+#For Movie 7:
 
 '''
 den = 0.9
@@ -174,7 +194,7 @@ path = '../Trajectories/Fig5/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
 
-#For Movie 6:
+#For Movie 8:
 
 '''
 den = 0.9
@@ -192,7 +212,7 @@ path = '../Trajectories/Fig5/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
     
-#For Movie 7:
+#For Movie 9:
 '''
 den = 0.9
 kb = 5E-19
@@ -206,7 +226,7 @@ dirparams = 'R%d_N%d_Lx%d_per%d_l0_a%.2f_kb%.2e_kbm%.2e_ks%.4f_ksm%d_ka%.2f_km%.
 path = '../Trajectories/Fig6/'+dirparams
 plot_axon(T,dt,savefreq,mito_on,path,fig,ax)
 '''
-#For Movie 8:
+#For Movie 10:
 '''
 den = 0.9
 kb = 5E-19
