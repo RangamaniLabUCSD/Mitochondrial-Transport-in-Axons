@@ -139,6 +139,7 @@ fisparam = [0,.01,.1,1,10,100]
 endcalc = 8000
 nemor = np.zeros((len(fisparam),runnum,int(endcalc/savefreq)-1))
 sf_mast = np.zeros((len(fisparam),runnum,int(endcalc/savefreq)-1))
+corr = np.zeros((len(fisparam),runnum))
 avg_vel_mast = np.zeros((len(fisparam),runnum,int(endcalc/savefreq)-1))
 avg_vel_mastx = np.zeros((len(fisparam),runnum,int(endcalc/savefreq)-1))
 avg_vel_mastr = np.zeros((len(fisparam),runnum,int(endcalc/savefreq)-1))
@@ -193,6 +194,7 @@ for i in range(len(fisparam)):
                 reltime_mast[i][m] = int(l/savefreq - 1)*.05
                 countrel = 1
 
+        corr[i][m] = np.corrcoef(sf_temp[0:int(reltime_mast[i][m]/.05)],nemor_temp[0:int(reltime_mast[i][m]/.05)])[0,1]
         sf_mast[i][m][:] = sf_temp
         nemor[i][m][:] = nemor_temp
         avg_vel_mast[i][m][:] = avg_vel_temp
@@ -219,6 +221,8 @@ nemor_mean = np.zeros((len(fisparam),int(endcalc/savefreq)-1))
 nemor_std = np.zeros((len(fisparam),int(endcalc/savefreq)-1))
 sf_mean = np.zeros((len(fisparam),int(endcalc/savefreq)-1))
 sf_std = np.zeros((len(fisparam),int(endcalc/savefreq)-1))
+corr_mean = np.zeros(len(fisparam))
+corr_std = np.zeros(len(fisparam))
 for j in range(0,len(fisparam)):
     avg_vel_mast_meanx[j,:] = np.mean(avg_vel_mastx[j,:,:],axis=0)
     avg_vel_mast_stdevx[j,:] = np.std(avg_vel_mastx[j,:,:],axis=0)
@@ -226,6 +230,8 @@ for j in range(0,len(fisparam)):
     nemor_std[j,:] = np.std(nemor[j,:,:],axis=0)
     sf_mean[j,:] = np.mean(sf_mast[j,:,:],axis=0)
     sf_std[j,:] = np.std(sf_mast[j,:,:],axis=0)
+    corr_mean[j] = np.mean(corr[j,:],axis=0)
+    corr_std[j] = np.std(corr[j,:],axis=0)
     
 p0 = [-19.5625,.14,.1,27.6125] #Fitting guess
 lower_bounds = [-np.inf, 0.0, 0.0, 0.0] #Lower bounds for fit parameters
@@ -301,6 +307,18 @@ plt.yticks(fontsize=fs)
 plt.xlabel(r'$k_{fission} [s^{-1}]$',fontsize = fs)
 plt.legend(fontsize=fs)
 plt.savefig('Fig5_G.svg',dpi=400,bbox_inches='tight')
+plt.clf()
+
+fisparambar = [0,1,2,3,4,5]
+plt.bar(np.asarray(fisparambar[1:6]),corr_mean[1:6],yerr = corr_std[1:6], capsize=8, color=colors_use)
+plt.bar(0,corr_mean[0],yerr=corr_std[0], capsize=8, color = 'white',edgecolor='black',hatch='*')
+plt.xticks(fisparambar,['0',r'$10^{-2}$',r'$10^{-1}$',r'$10^{0}$',r'$10^{1}$',r'$10^{2}$'],fontsize=fs)
+plt.ylabel(r'Correlation ($\rho_{SF,S_{x}}$)',fontsize = fs)
+plt.ylim(0,1)
+plt.yticks(fontsize=fs)
+plt.xlabel(r'$k_{fission} [s^{-1}]$',fontsize = fs)
+plt.legend(fontsize=fs)
+plt.savefig('Fig5_fis_corr.svg',dpi=400,bbox_inches='tight')
 plt.clf()
 
 prop = .8

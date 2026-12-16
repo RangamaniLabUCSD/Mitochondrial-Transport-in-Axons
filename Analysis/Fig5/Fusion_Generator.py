@@ -140,6 +140,7 @@ fusparam = [0,.01,.1,1,10,100]
 endcalc = 8000
 nemor = np.zeros((len(fusparam),runnum,int(endcalc/savefreq)-1))
 sf_mast = np.zeros((len(fusparam),runnum,int(endcalc/savefreq)-1))
+corr = np.zeros((len(fusparam),runnum))
 avg_vel_mast = np.zeros((len(fusparam),runnum,int(endcalc/savefreq)-1))
 avg_vel_mastx = np.zeros((len(fusparam),runnum,int(endcalc/savefreq)-1))
 avg_vel_mastr = np.zeros((len(fusparam),runnum,int(endcalc/savefreq)-1))
@@ -195,7 +196,12 @@ for i in range(len(fusparam)):
             if (l/savefreq - 1) > 80 and avg_vel_tempx[int(l/savefreq - 1)] >= .475 and countrel == 0:
                 reltime_mast[i][m] = int(l/savefreq - 1)*.05
                 countrel = 1
-                
+        
+        corr[i][m] = np.corrcoef(sf_temp[0:int(reltime_mast[i][m]/.05)],nemor_temp[0:int(reltime_mast[i][m]/.05)])[0,1] 
+        print(fusparam[i],m)   
+        print(sf_temp[0:int(reltime_mast[i][m]/.05)])
+        print(nemor_temp[0:int(reltime_mast[i][m]/.05)])
+        print(np.corrcoef(sf_temp[0:int(reltime_mast[i][m]/.05)],nemor_temp[0:int(reltime_mast[i][m]/.05)])[0,1])     
         sf_mast[i][m][:] = sf_temp
         nemor[i][m][:] = nemor_temp
         avg_vel_mast[i][m][:] = avg_vel_temp
@@ -222,6 +228,8 @@ nemor_mean = np.zeros((len(fusparam),int(endcalc/savefreq)-1))
 nemor_std = np.zeros((len(fusparam),int(endcalc/savefreq)-1))
 sf_mean = np.zeros((len(fusparam),int(endcalc/savefreq)-1))
 sf_std = np.zeros((len(fusparam),int(endcalc/savefreq)-1))
+corr_mean = np.zeros(len(fusparam))
+corr_std = np.zeros(len(fusparam))
 for j in range(0,len(fusparam)):
     avg_vel_mast_mean[j,:] = np.mean(avg_vel_mast[j,:,:],axis=0)
     avg_vel_mast_stdev[j,:] = np.std(avg_vel_mast[j,:,:],axis=0)
@@ -231,8 +239,9 @@ for j in range(0,len(fusparam)):
     nemor_std[j,:] = np.std(nemor[j,:,:],axis=0)
     sf_mean[j,:] = np.mean(sf_mast[j,:,:],axis=0)
     sf_std[j,:] = np.std(sf_mast[j,:,:],axis=0)
+    corr_mean[j] = np.mean(corr[j,:],axis=0)
+    corr_std[j] = np.std(corr[j,:],axis=0)
     
-
 p0 = [max(reltime_avg),np.mean(fusparam),max(reltime_avg)-min(reltime_avg),np.mean(reltime_avg)]
 popt,pcov = curve_fit(sigmoid,fusparam,reltime_avg,p0,method='lm')
 
@@ -304,6 +313,18 @@ plt.xlabel(r'$k_{fusion} [s^{-1}]$',fontsize = fs)
 plt.legend(fontsize=fs)
 plt.ylim(0,16)
 plt.savefig('Fig5_H.svg',dpi=400,bbox_inches='tight')
+plt.clf()
+
+fusparambar = [0,1,2,3,4,5]
+plt.bar(np.asarray(fusparambar[1:6]),corr_mean[1:6],yerr = corr_std[1:6], capsize=8, color=colors_use)
+plt.bar(0,corr_mean[0],yerr=corr_std[0], capsize=8, color = 'white',edgecolor='black',hatch='*')
+plt.xticks(fusparambar,['0',r'$10^{-2}$',r'$10^{-1}$',r'$10^{0}$',r'$10^{1}$',r'$10^{2}$'],fontsize=fs)
+plt.ylabel(r'Correlation ($\rho_{SF,S_{x}}$)',fontsize = fs)
+plt.ylim(-1,1)
+plt.yticks(fontsize=fs)
+plt.xlabel(r'$k_{fusion} [s^{-1}]$',fontsize = fs)
+plt.legend(fontsize=fs)
+plt.savefig('Fig5_fus_corr.svg',dpi=400,bbox_inches='tight')
 plt.clf()
 
 prop = 0.8
